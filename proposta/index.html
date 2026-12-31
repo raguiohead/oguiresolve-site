@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Proposta de O Gui Resolve</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Página reservada. Abra com a senha que o Gui passou para você.">
+<meta name="theme-color" content="#13404C">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;background:#13404C;color:#F5ECDC;font:400 17px/1.55 Poppins,system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:hidden}
+main{width:100%;max-width:440px;margin:0 auto;padding:56px 24px 32px;flex:1}
+p{margin:0}.de{font-weight:600;font-size:15px;color:#F0A86E}
+h1{font-weight:800;font-size:clamp(38px,11vw,52px);line-height:1.02;letter-spacing:-.025em;margin:14px 0 18px}
+form{margin-top:30px}label{display:block;font-weight:600;margin-bottom:8px}
+input{width:100%;min-height:58px;border:2px solid #F5ECDC;border-radius:16px;background:#F5ECDC;color:#08333D;font:600 19px Poppins,sans-serif;padding:0 18px}
+button{width:100%;min-height:58px;border:0;border-radius:99px;background:#D1652A;color:#fff;font:700 19px Poppins,sans-serif;margin-top:14px;cursor:pointer}
+button:disabled{opacity:.7;cursor:default}
+:focus-visible{outline:3px solid #F0A86E;outline-offset:3px}
+#av{margin-top:16px;min-height:3.2em;font-weight:600}
+svg{display:block;width:230px;margin:0 auto -1px;fill:#D1652A}
+.ch{height:26px;background:#F5ECDC}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<p class="de">@oguiresolve</p>
+<h1>Uma proposta só para você</h1>
+<p id="tx">Digite a senha que o Gui passou para você. Neste aparelho, só precisa digitar uma vez.</p>
+<form id="f"><label for="s">Senha</label><input id="s" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" required><button id="b">Abrir a proposta</button></form>
+<p id="av" role="status"></p>
+</main>
+<svg viewBox="0 0 170 96" aria-hidden="true"><path d="M0.3 94A85 85 0 1 1 169.7 94Z"/></svg><div class="ch"></div>
+<script>
+{
+const $=i=>document.getElementById(i),L='proposta-oguiresolve';
+let g={};try{g=JSON.parse(localStorage.getItem(L))||{}}catch{}
+const h=(location.hash.slice(1).split('&')[0].match(/^[0-9a-f]{32}$/)||[])[0]||g.k;
+const limpa=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const dados=fetch('dados.bin').then(r=>{if(!r.ok)throw Error('rede');return r.arrayBuffer()});dados.catch(()=>{});
+const abre=async senha=>{
+ const d=new Uint8Array(await dados),e=new TextEncoder;
+ const m=await crypto.subtle.importKey('raw',e.encode(h+':'+senha),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:d.slice(0,16),iterations:310000},m,{name:'AES-GCM',length:256},false,['decrypt']);
+ let c;try{c=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},k,d.slice(28)))}catch{throw Error('senha')}
+ const n=new DataView(c.buffer).getUint32(0),t=new TextDecoder,ix=JSON.parse(t.decode(c.slice(4,4+n)));
+ let p=4+n;const a={};for(const [nome,tipo,tam] of ix){a[nome]=[c.slice(p,p+tam),tipo];p+=tam}
+ const troca=s=>Object.keys(a).filter(x=>x.startsWith('img/')).reduce((s,x)=>s.split(x).join(a[x][2]||=URL.createObjectURL(new Blob([a[x][0]],{type:a[x][1]}))),s);
+ const site=troca(t.decode(a['site.html'][0])),pag=troca(t.decode(a['index.html'][0]));
+ try{localStorage.setItem(L,JSON.stringify({k:h,s:senha}))}catch{}
+ window.__site=URL.createObjectURL(new Blob([site],{type:'text/html;charset=utf-8'}));window.__chave=h+'&';
+ document.open();document.write(pag);document.close();
+};
+const erro=x=>x.message==='senha'?'Essa senha não abriu. Confira a mensagem do Gui e tente de novo.':'Não deu para carregar. Confira a internet e tente de novo.';
+if(!h){$('f').hidden=true;$('tx').textContent='Este link veio incompleto. Abra de novo pelo link inteiro que o Gui mandou para você.'}
+else{
+ $('f').onsubmit=async e=>{e.preventDefault();const b=$('b');b.disabled=true;b.textContent='Abrindo…';$('av').textContent='';
+  try{await abre(limpa($('s').value))}catch(x){if(x.message!=='senha'){$('av').textContent=erro(x)}else{$('av').textContent=erro(x);$('s').select()}b.disabled=false;b.textContent='Abrir a proposta'}};
+ if(g.s&&g.k===h)abre(g.s).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>

@@ -6,6 +6,7 @@ Página única do **O Gui Resolve**: manutenção de notebook e serviços digita
 
 - `index.html`: a página inteira (HTML e CSS, sem framework e sem build)
 - `assets/`: as ilustrações do Gui em WebP
+- `proposta/`: página reservada para uma proposta de cliente. O conteúdo fica cifrado em `dados.bin` e só abre com o link completo e a senha
 
 ## Como editar
 
